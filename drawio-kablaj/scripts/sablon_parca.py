@@ -1,6 +1,6 @@
 """ŞABLON — parça modülü biçimini gösterir. '_' ile başladığı için tam derlemeye girmez.
 Kopyala, '_' olmadan yeniden adlandır, çizimi doldur.
-Dene: python3 <skill>/scripts/derle.py <proje> --sadece _ornek --cikis /tmp/deneme
+Dene: python3 <skill>/scripts/derle.py <proje> --sadece _ornek --cikis <tmp>
 Gerçek çizim kalitesi için: <skill>/ornekler/parcalar/*.py ve ornekler/onizleme/*.png
 """
 from ortak import INK, LIGHT, METAL, GRAY, port, lead, stub, line

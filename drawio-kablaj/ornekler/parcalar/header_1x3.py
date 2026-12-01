@@ -1,4 +1,4 @@
-"""Komponentci KSTK-907 — 1x3 düz (180°) erkek pin header, 2,54 mm adım, nom. 12 mm (çizimde 11,6 mm)."""
+"""Genel 1x3 düz (180°) erkek pin header, 2,54 mm adım, nom. 12 mm (çizimde 11,6 mm)."""
 from ortak import INK, LIGHT, METAL, GRAY, lead, stub, line
 
 PX = 11.0  # px/mm — tüm fiziksel görünüşlerde aynı ölçek (2,54 mm = 27,94 px >= 20 px)
@@ -91,8 +91,7 @@ def on_gorunus(d):
         d.rect(sx + 2.5, y_pl_bot - 3.5, seg - 5.0, 3.5, LIGHT)
 
     # PCB yüzey çizgisi (referans)
-    d.path([(x0 - 16, y_pl_bot), (x0 + BODY_L * PX + 16, y_pl_bot)])
-    d.root[-1].set('style', d.root[-1].get('style').replace(INK, '#aaaaaa') + 'dashed=1;dashPattern=3 3;')
+    d.path([(x0 - 16, y_pl_bot), (x0 + BODY_L * PX + 16, y_pl_bot)], stroke='#aaaaaa', extra='dashed=1;dashPattern=3 3;')
     d.label(x0 + BODY_L * PX + 18, y_pl_bot - 7, 36, 14, 'PCB', 8, 'left', color=GRAY)
 
     # Pin 1 işareti (solda)

@@ -18,18 +18,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def args():
-    argv = sys.argv[1:]
-    if argv and argv[0] in ('-h', '--help'):
-        print(__doc__); sys.exit(0)
-    port = argv[argv.index('--port')+1] if '--port' in argv else os.environ.get('CDP_PORT', '19227')
-    pos = [a for i, a in enumerate(argv) if not a.startswith('--') and (i == 0 or argv[i-1] != '--port')]
-    if not pos:
-        print(__doc__, file=sys.stderr); sys.exit(2)
-    return pos, port, '--baslat' in argv
+    import argparse
+    ap = argparse.ArgumentParser(prog='qa.py', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('kutuphane', type=Path, help='şekil kütüphanesi (.xml)')
+    ap.add_argument('ilk', nargs='?', type=int, default=0, help='ilk girdi (0 tabanlı)')
+    ap.add_argument('son', nargs='?', type=int, help='son girdi (dahil değil)')
+    ap.add_argument('--baslat', action='store_true', help="draw.io'yu geçici profille başlat, sonunda kapat")
+    ap.add_argument('--port', default=os.environ.get('CDP_PORT', '19227'), help='CDP portu (varsayılan 19227)')
+    a = ap.parse_args()
+    if not a.kutuphane.is_file():
+        ap.error(f'dosya yok: {a.kutuphane}')
+    return a
 
 
 def drawio_baslat(port):
-    """draw.io'yu geçici profille başlatır; (süreç, profil) döner. Hazır olana kadar bekler."""
+    """draw.io'yu geçici profille başlatır; (süreç, profil) döner."""
     from drawio_bin import drawio
     profil = tempfile.mkdtemp(prefix='kablaj-qa-')
     proc = subprocess.Popen([drawio(), '--disable-update', f'--user-data-dir={profil}',
@@ -38,19 +41,25 @@ def drawio_baslat(port):
     return proc, profil
 
 
-def hazir_bekle(port, sure=60):
+def hazir_bekle(port, proc, sure):
     """CDP sayfası açılıp draw.io'nun Graph/EditorUi sınıfları yüklenene kadar bekler."""
-    from cdp import js
+    import cdp
     son = time.time() + sure
+    hata = None
     while time.time() < son:
+        if proc is not None and proc.poll() is not None:
+            raise SystemExit(f'draw.io başlar başlamaz kapandı (çıkış kodu {proc.returncode}). '
+                             'Ekranı olmayan Linux\'ta: xvfb-run -a python3 qa.py ...')
         try:
-            if 'webSocket' in urllib.request.urlopen(f'http://127.0.0.1:{port}/json/list', timeout=1).read().decode():
-                if js("typeof Graph!=='undefined' && typeof EditorUi!=='undefined' && typeof Editor!=='undefined'"):
-                    return
-        except (OSError, RuntimeError, SystemExit):
-            pass
+            if cdp.js("typeof Graph!=='undefined' && typeof EditorUi!=='undefined' && typeof Editor!=='undefined'"):
+                return
+        except Exception as err:          # bağlantı/sayfa henüz hazır değil: yeniden dene
+            hata = err
+            cdp._ws = None
         time.sleep(0.5)
-    raise SystemExit(f'draw.io {sure} sn içinde hazır olmadı (CDP portu {port}).')
+    ipucu = '' if proc is not None else ' draw.io açık değilse --baslat ekle.'
+    raise SystemExit(f'draw.io {sure} sn içinde hazır olmadı (CDP portu {port}): {hata}.{ipucu} '
+                     'Ekranı olmayan Linux\'ta xvfb-run -a ile çalıştır.')
 
 
 def kapat(proc, profil):
@@ -136,24 +145,28 @@ def test(entries, start, end):
             total += 1
             if not ok:
                 bad += 1; print('SÜRÜKLEME BAŞARISIZ', i, e['title'], pin, (x, y))
+        if not names:
+            bad += 1                     # terminalsiz şekil kablo alamaz: hata say (kontrol.py ile aynı)
         fails += bad
-        print('ok' if names and not bad else 'HATA' if bad else 'TERMİNAL YOK', i, e['title'], len(names), 'terminal')
+        print('ok' if names and not bad else 'HATA' if names else 'HATA terminal yok', i, e['title'], len(names), 'terminal')
     print(f'toplam sürükleme {total}, hata {fails}')
     return fails
 
 
 def main():
-    pos, port, baslat = args()
-    os.environ['CDP_PORT'] = port
-    entries = json.loads(E.parse(pos[0]).getroot().text)
-    start = int(pos[1]) if len(pos) > 1 else 0
-    end = int(pos[2]) if len(pos) > 2 else len(entries)
+    a = args()
+    os.environ['CDP_PORT'] = a.port
+    import cdp
+    if cdp.websocket is None:
+        raise SystemExit('websocket-client gerekli: pip install websocket-client (SKILL.md → Kurulum)')
+    entries = json.loads(E.parse(a.kutuphane).getroot().text)
+    end = len(entries) if a.son is None else a.son
     proc = profil = None
     try:
-        if baslat:
-            proc, profil = drawio_baslat(port)
-        hazir_bekle(port)
-        fails = test(entries, start, end)
+        if a.baslat:
+            proc, profil = drawio_baslat(a.port)
+        hazir_bekle(a.port, proc, 60 if a.baslat else 5)
+        fails = test(entries, a.ilk, end)
     finally:
         kapat(proc, profil)
     sys.exit(1 if fails else 0)

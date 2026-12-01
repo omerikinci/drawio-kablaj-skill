@@ -102,6 +102,9 @@ def build(proje, out, only):
             catalog.remove(page)
     else:
         (catalog, lib), entries = empty_files(), []
+    if not names and not entries:
+        sys.exit(f'derlenecek parça yok: {parcalar} içinde "_" ile başlamayan bir modül oluştur '
+                 '(şablon: parcalar/_ornek.py) ya da kablaj.json "sira" listesini doldur.')
     missing = [n for n in names if not (parcalar/f'{n}.py').exists()]
     if missing:
         sys.exit(f'modül bulunamadı ({parcalar}): {", ".join(missing)}')
@@ -170,19 +173,25 @@ def init(proje):
     print('hazır:', cfg, sablon)
 
 
+def main():
+    import argparse
+    ap = argparse.ArgumentParser(prog='derle.py', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('proje', nargs='?', type=Path, help='kablaj.json ve parcalar/ klasörünü içeren proje')
+    ap.add_argument('--init', metavar='PROJE', type=Path, help='yeni proje oluştur (kablaj.json + parcalar/_ornek.py)')
+    ap.add_argument('--cikis', metavar='KLASOR', type=Path, help='çıktı klasörü (varsayılan: proje)')
+    ap.add_argument('--sadece', metavar='AD', nargs='+', help='yalnız bu modüller (taban dahil edilmez)')
+    a = ap.parse_args()
+    if a.init:
+        if a.proje or a.cikis or a.sadece:
+            ap.error('--init tek başına kullanılır')
+        init(a.init); return
+    if not a.proje:
+        ap.error('proje klasörü gerekli (ya da --init PROJE)')
+    proje = a.proje.resolve()
+    if not proje.is_dir():
+        ap.error(f'proje klasörü yok: {proje}')
+    build(proje, a.cikis or proje, a.sadece or [])
+
+
 if __name__ == '__main__':
-    args = sys.argv[1:]
-    if args and args[0] in ('-h', '--help'):
-        print(__doc__); sys.exit(0)
-    if not args:
-        print(__doc__, file=sys.stderr); sys.exit(2)
-    if args[0] == '--init':
-        init(Path(args[1])); sys.exit()
-    proje = Path(args[0]).resolve()
-    out = Path(args[args.index('--cikis')+1]) if '--cikis' in args else proje
-    only = []
-    if '--sadece' in args:
-        for a in args[args.index('--sadece')+1:]:
-            if a.startswith('--'): break
-            only.append(a)
-    build(proje, out, only)
+    main()

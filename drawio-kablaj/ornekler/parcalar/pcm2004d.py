@@ -43,12 +43,7 @@ PORT_YS = (34.0, 62.0, 90.0, 118.0)
 
 
 def _dashed_path(d, pts, color=INK):
-    d.path(pts)
-    cell = d.root[-1]
-    st = cell.get('style')
-    if color != INK:
-        st = st.replace(INK, color)
-    cell.set('style', st + 'dashed=1;dashPattern=3 2;')
+    d.path(pts, dashed=True, stroke=color)
 
 
 def _holes(d, bx, by):
@@ -109,12 +104,10 @@ def on_gorunus(d):
     d.rect(*P(aa_x, aa_y), 66.6 * PX, 20.8 * PX, '#ffffff', stroke=GRAY)
     for r in range(1, 4):
         y = aa_y + r * 5.35 - 0.3
-        d.path([P(aa_x, y), P(aa_x + 66.6, y)])
-        d.root[-1].set('style', d.root[-1].get('style').replace(INK, '#cccccc'))
+        d.path([P(aa_x, y), P(aa_x + 66.6, y)], stroke='#cccccc')
     for c in range(1, 20):
         x = aa_x + c * 3.35 - 0.2
-        d.path([P(x, aa_y), P(x, aa_y + 20.8)])
-        d.root[-1].set('style', d.root[-1].get('style').replace(INK, '#dddddd'))
+        d.path([P(x, aa_y), P(x, aa_y + 20.8)], stroke='#dddddd')
     d.label(bx + va_x * PX, by + va_y * PX, 76.0 * PX, 25.2 * PX, '20×4 KARAKTER LCD', 10, bold=True, color=GRAY)
 
     # Sağ kenardaki dahili LED arka ışık lehim pedleri (A/K)

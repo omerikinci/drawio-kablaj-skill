@@ -1404,10 +1404,10 @@
         <mxCell id="v1-detail-9" value="" vertex="1" parent="v1-part" style="rounded=0;strokeColor=#161616;fillColor=#f1f1f1;" connectable="0">
           <mxGeometry x="188.6" y="43.0" width="10" height="7" as="geometry" />
         </mxCell>
-        <mxCell id="v1-detail-10" value="" vertex="1" parent="v1-part" style="shape=stencil(TY5BEsIgDEWvkskBpG5cQe6CNkqmLTAQ23p7K7joKpn/f/6LrcFnhs3h9XYZEMKxIPia+aEOV1/E32dGqFrSxJuMeiQkBi6iSPaZCr9KeseRbPYayC5pZdgdDr+2z38asrPEpnfMyTD9rgOacC417T/6Ag==);strokeColor=#161616;fillColor=none;dashed=1;dashPattern=3 2;strokeColor=#6b6b6b;" connectable="0">
+        <mxCell id="v1-detail-10" value="" vertex="1" parent="v1-part" style="shape=stencil(TY5BEsIgDEWvkskBpG5cQe6CNkqmLTAQ23p7K7joKpn/f/6LrcFnhs3h9XYZEMKxIPia+aEOV1/E32dGqFrSxJuMeiQkBi6iSPaZCr9KeseRbPYayC5pZdgdDr+2z38asrPEpnfMyTD9rgOacC417T/6Ag==);strokeColor=#6b6b6b;fillColor=none;dashed=1;dashPattern=3 2;" connectable="0">
           <mxGeometry x="92.0" y="127.6" width="16.0" height="1" as="geometry" />
         </mxCell>
-        <mxCell id="v1-detail-11" value="" vertex="1" parent="v1-part" style="shape=stencil(TY5BEsIgDEWvkskBpG5cQe6CNkqmLTAQ23p7K7joKpn/f/6LrcFnhs3h9XYZEMKxIPia+aEOV1/E32dGqFrSxJuMeiQkBi6iSPaZCr9KeseRbPYayC5pZdgdDr+2z38asrPEpnfMyTD9rgOacC417T/6Ag==);strokeColor=#161616;fillColor=none;dashed=1;dashPattern=3 2;strokeColor=#6b6b6b;" connectable="0">
+        <mxCell id="v1-detail-11" value="" vertex="1" parent="v1-part" style="shape=stencil(TY5BEsIgDEWvkskBpG5cQe6CNkqmLTAQ23p7K7joKpn/f/6LrcFnhs3h9XYZEMKxIPia+aEOV1/E32dGqFrSxJuMeiQkBi6iSPaZCr9KeseRbPYayC5pZdgdDr+2z38asrPEpnfMyTD9rgOacC417T/6Ag==);strokeColor=#6b6b6b;fillColor=none;dashed=1;dashPattern=3 2;" connectable="0">
           <mxGeometry x="228.0" y="127.6" width="16.0" height="1" as="geometry" />
         </mxCell>
         <mxCell id="v1-detail-12" value="" vertex="1" parent="v1-part" style="shape=stencil(nVFbEoMgDLwKkwPgizo6A9yFKhamVBygWm9fi/1gWvvTfCWb3UmyoV6JSaKFQUHwqU2DAFIMqgaTPI0akPCT7AKDWTgtzkYC8sHZq1x0HzaJHpV0OgCng3Xy4ux97DmdRFCc3uws0YNB+z1sZZDjHFDGqdFjZMV6w8vyo1FjUqXyJtKOdk1ERfmPqv61w5Fh65u/0TpjvXwl2X75oI3ZbYpgak0Wn8Cf);strokeColor=#161616;fillColor=#bcbcbc;" connectable="0">

@@ -1,5 +1,5 @@
 """Kütüphanedeki her şekil için statik terminal kontrolü (draw.io gerekmez).
-Kullanım: python3 kontrol.py <kutuphane.xml> [ilk] [son_dahil_degil]
+python3 kontrol.py <kutuphane.xml> [ilk] [son_dahil_degil]
 Her terminal: connectable, portConstraint var, tek bağlantı noktası o kenarda, grup içinde,
 isimler tekil, terminaller üst üste değil (derle.check_terminals kuralları).
 Not: terminal kümesinin PARCA['pins'] ile aynı olduğu yalnız derle.py sırasında kontrol edilir;
@@ -11,13 +11,17 @@ import xml.etree.ElementTree as E
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from derle import check_terminals
 
-if len(sys.argv) > 1 and sys.argv[1] in ('-h', '--help'):
-    print(__doc__); sys.exit(0)
-if len(sys.argv) < 2:
-    print(__doc__, file=sys.stderr); sys.exit(2)
-entries = json.loads(E.parse(sys.argv[1]).getroot().text)
-a = int(sys.argv[2]) if len(sys.argv) > 2 else 0
-b = int(sys.argv[3]) if len(sys.argv) > 3 else len(entries)
+import argparse
+ap = argparse.ArgumentParser(prog='kontrol.py', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+ap.add_argument('kutuphane', type=Path, help='şekil kütüphanesi (.xml)')
+ap.add_argument('ilk', nargs='?', type=int, default=0, help='ilk girdi (0 tabanlı)')
+ap.add_argument('son', nargs='?', type=int, help='son girdi (dahil değil)')
+args = ap.parse_args()
+if not args.kutuphane.is_file():
+    ap.error(f'dosya yok: {args.kutuphane}')
+entries = json.loads(E.parse(args.kutuphane).getroot().text)
+a = args.ilk
+b = len(entries) if args.son is None else args.son
 bad = 0
 for i in range(a, b):
     e = entries[i]

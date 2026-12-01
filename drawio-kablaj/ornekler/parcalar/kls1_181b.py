@@ -122,8 +122,7 @@ def on(d):
 
     # PCB oturma düzlemi referans çizgisi (hafif kesikli)
     for seg in ((CX - 76, CX - 60), (CX + 60, CX + 76)):
-        d.path([(seg[0], y_pcb), (seg[1], y_pcb)])
-        d.root[-1].set('style', d.root[-1].get('style') + 'dashed=1;dashPattern=3 2;strokeColor=' + GRAY + ';')
+        d.path([(seg[0], y_pcb), (seg[1], y_pcb)], dashed=True, stroke=GRAY)
 
     # İki kıvrımlı şasi bacağı (SH1 sol, SH2 sağ)
     sh_tip_y = y_pcb + SH_L * PX

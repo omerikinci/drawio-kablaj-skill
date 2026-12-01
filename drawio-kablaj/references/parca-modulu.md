@@ -43,10 +43,10 @@ PARCA = dict(
 ## Yardımcılar (`ortak`)
 | Fonksiyon | Ne yapar |
 | --- | --- |
-| `port(d, ad, x, y, eksen)` | 10 px'lik uç dairesi, merkezi (x, y). `eksen`: `west`, `east`, `north`, `south` (kablonun çıkış yönü). |
-| `lead(d, ad, pin_xy, port_xy, eksen, dashed=False)` | Pinden porta L biçimli hat çizer ve portu koyar. Arkada kalan pinler için `dashed=True`. |
+| `port(d, ad, x, y, eksen, size=10)` | Uç dairesi (çapı `size`), merkezi (x, y). `eksen`: `west`, `east`, `north`, `south` (kablonun çıkış yönü). |
+| `lead(d, ad, pin_xy, port_xy, eksen, dashed=False, size=10)` | Pinden porta L biçimli hat çizer ve portu koyar. Arkada kalan pinler için `dashed=True`. |
 | `stub(d, x, y, ad, east)` | Sembol bacağı. `east=True` → sağa çıkar, bağlantı noktası dış uçta. |
-| `pinrow(d, [(x, ad)], y)` | Alt kenarda etiketli, düz port sırası. |
+| `pinrow(d, [(x, ad)], y, label_above=True, size=10)` | Alt kenarda (`south`) etiketli düz port sırası; etiket varsayılan olarak portun üstünde, gövde tarafında. |
 | `line(d, a, b)` | Düz çizgi, a ve b `(x, y)` noktaları. |
 | `dline(d, x, y1, y2)` | Kesikli dikey çizgi (gizli kenar, eksen). |
 | `drect(d, x, y, w, h)` | Kesikli dikdörtgen (arkada kalan gövde ya da modül). |

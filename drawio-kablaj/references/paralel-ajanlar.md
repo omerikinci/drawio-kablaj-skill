@@ -1,6 +1,6 @@
 # Paralel ajan brifingi (şablon)
 
-Her ajana 1–2 parça ver. Ajanın geçmişi yoktur, brifing tek bağlamıdır. `{…}` alanlarını doldur. Her ajanın **ayrı** bir scratch klasörü ve **ayrı** bir CDP portu olmalı (19231, 19232, …).
+Her ajana 1–2 parça ver. Ajanın geçmişi yoktur, brifing tek bağlamıdır. `{…}` alanlarını doldur. Her ajanın **ayrı** bir scratch klasörü (`{tmp}/kablaj-{ajan}`, `{tmp}` geçici dizin) ve **ayrı** bir CDP portu olmalı (19231, 19232, …).
 
 ```text
 You are adding parts to a draw.io wiring-diagram ("kablaj") part library. Other agents work in
@@ -15,7 +15,7 @@ parallel in the same folder: write ONLY the files listed as yours. Do NOT run gi
 - Project: {proje} (kablaj.json, parcalar/).
 
 ## Produce
-{proje}/parcalar/{ad}.py defining PARCA. Scratch: /tmp/kablaj-{ajan}/. All visible text in {dil}.
+{proje}/parcalar/{ad}.py defining PARCA. Scratch: {tmp}/kablaj-{ajan}/. All visible text in {dil}.
 Views: the physically meaningful ones (≥ 2) + last `Bağlantı sembolü` (stub()).
 
 ## Accuracy (most important)
@@ -31,9 +31,9 @@ Every terminal is a port() OUTSIDE the body, linked with lead(); same side → s
 fan out dense pitches keeping order; labels never overlap ports/leads.
 
 ## Test loop (until clean)
-python3 {skill}/scripts/derle.py {proje} --sadece {ad} --cikis /tmp/kablaj-{ajan}/out
-python3 {skill}/scripts/onizle.py /tmp/kablaj-{ajan}/out/{katalog} /tmp/kablaj-{ajan}/png   # LOOK at it
-{py} {skill}/scripts/qa.py /tmp/kablaj-{ajan}/out/{kutuphane} --baslat --port {port}  # must end "hata 0"
+python3 {skill}/scripts/derle.py {proje} --sadece {ad} --cikis {tmp}/kablaj-{ajan}/out
+python3 {skill}/scripts/onizle.py {tmp}/kablaj-{ajan}/out/{katalog} {tmp}/kablaj-{ajan}/png   # LOOK at it
+{py} {skill}/scripts/qa.py {tmp}/kablaj-{ajan}/out/{kutuphane} --baslat --port {port}  # must end "hata 0"
 Do not run exports while qa.py runs.
 
 ## Final report
