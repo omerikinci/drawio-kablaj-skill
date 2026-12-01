@@ -33,7 +33,7 @@ fan out dense pitches keeping order; labels never overlap ports/leads.
 ## Test loop (until clean)
 python3 {skill}/scripts/derle.py {proje} --sadece {ad} --cikis /tmp/kablaj-{ajan}/out
 python3 {skill}/scripts/onizle.py /tmp/kablaj-{ajan}/out/{katalog} /tmp/kablaj-{ajan}/png   # LOOK at it
-{venv}/bin/python {skill}/scripts/qa.py /tmp/kablaj-{ajan}/out/{kutuphane} --baslat --port {port}  # must end "hata 0"
+{py} {skill}/scripts/qa.py /tmp/kablaj-{ajan}/out/{kutuphane} --baslat --port {port}  # must end "hata 0"
 Do not run exports while qa.py runs.
 
 ## Final report

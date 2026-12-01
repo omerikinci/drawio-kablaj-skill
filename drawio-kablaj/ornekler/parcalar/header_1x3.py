@@ -63,7 +63,7 @@ def ust_gorunus(d):
     py = 36.0
     for key, x in zip(PINS, xs):
         lead(d, key, (x, cy - BODY_W * PX / 2), (x, py), 'north')
-        d.label(x - 10, py - 21, 20, 14, key, 10, bold=(key == '1'))
+        d.label(x + 3, py + 6, 20, 14, key, 10, 'left', bold=(key == '1'))
 
     d.label(16, 134, W - 32, 14, 'Üstten bakış (eşleşme yüzü) · Pin 1 solda', 9, color=GRAY)
     d.label(16, 148, W - 32, 14, '7,62 × 2,54 mm · 2,54 mm adım · 0,64 mm kare pim', 9, color=GRAY)
@@ -102,7 +102,7 @@ def on_gorunus(d):
     py = 178.0
     for key, x in zip(PINS, xs):
         lead(d, key, (x, y_bot), (x, py), 'south')
-        d.label(x - 10, py + 8, 20, 14, key, 10, bold=(key == '1'))
+        d.label(x + 3, py - 21, 20, 14, key, 10, 'left', bold=(key == '1'))
 
     d.label(16, 208, W - 32, 14, 'Önden bakış · üst 6,10 · plastik 2,50 · alt 3,00 mm (top. 11,6)', 9, color=GRAY)
 
@@ -130,7 +130,7 @@ def yan_gorunus(d):
     py = 184.0
     for k, (key, px) in enumerate((('1', CX - 28), ('2', CX), ('3', CX + 28))):
         lead(d, key, (CX, y_bot), (px, py), 'south', dashed=(k > 0))
-        d.label(px - 10, py + 8, 20, 14, key, 10, bold=(k == 0), color=INK if k == 0 else GRAY)
+        d.label(px + 3, py - 21, 20, 14, key, 10, 'left', bold=(k == 0), color=INK if k == 0 else GRAY)
 
     d.label(16, 212, W - 32, 14, 'Düz: en yakın uç (1) · kesikli: arkadakiler (2, 3)', 9, color=GRAY)
 
@@ -157,7 +157,7 @@ def alt_gorunus(d):
     py = 114.0
     for key, x in zip(PINS, xs):
         lead(d, key, (x, cy + BODY_W * PX / 2), (x, py), 'south')
-        d.label(x - 10, py + 8, 20, 14, key, 10, bold=(key == '1'))
+        d.label(x + 3, py - 21, 20, 14, key, 10, 'left', bold=(key == '1'))
 
     d.label(16, 140, W - 32, 14, 'Alttan bakış (PCB lehim yüzü) · Pin 1 sağda (kare ped)', 9, color=GRAY)
     d.label(16, 154, W - 32, 14, 'Önerilen PCB delik çapı: Ø1,02 mm · 2,54 mm adım', 9, color=GRAY)
@@ -179,15 +179,15 @@ def sembol(d):
 
 
 PARCA = dict(
-    brand='Komponentci',
-    part='1x3 pin header 2,54 mm (KSTK-907)',
+    brand='Genel',
+    part='1x3 pin header 2,54 mm',
     desc='Erkek pin header · 1×3 (tek sıra) · 2,54 mm adım · 180° düz · 11,6 mm (nom. 12 mm)',
     source='https://www.komponentci.net/erkek-pin-header-3-pin-12mm-254mm-1x3-180-tek-sira-pmu8359',
     source_label='Ürün sayfası ve teknik çizim',
     note=(
-        'Ürün başlığında 12 mm geçse de satıcı teknik çiziminde toplam pim boyu 11,6 mm '
+        'Üretici belirtilmemiş (komponentci.net stok kodu KSTK-907). Ürün başlığında 12 mm geçse de satıcı teknik çiziminde toplam pim boyu 11,6 mm '
         '(üst 6,10 + plastik 2,50 + alt 3,00 mm; Useconn PH-1xXXSG ile doğrulandı). '
-        'Simetrik parça; Pin 1 referans olarak ön/üst görünüşte sol uçta işaretlendi.'
+        'Simetrik parça; Pin 1 ön/üst görünüşte sol uçta işaretlendi.'
     ),
     pins=PINS,
     w=W,

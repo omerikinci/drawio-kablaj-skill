@@ -44,7 +44,8 @@ cp benim-proje/parcalar/_ornek.py benim-proje/parcalar/buton.py   # düzenle
 python3 $S/scripts/derle.py benim-proje               # kütüphane + katalog
 python3 $S/scripts/kontrol.py benim-proje/konnektor-kutuphanesi.xml
 python3 $S/scripts/onizle.py benim-proje/konnektorler.drawio benim-proje/onizleme
-python3 $S/scripts/qa.py benim-proje/konnektor-kutuphanesi.xml --baslat
+python3 -m venv .venv && .venv/bin/pip install websocket-client   # bir kez (Windows: .venv\Scripts\pip)
+.venv/bin/python $S/scripts/qa.py benim-proje/konnektor-kutuphanesi.xml --baslat
 ```
 
 Çıkan kütüphaneyi draw.io'da **Dosya → Kütüphane aç** ile aç. Şekli sayfaya sürükle, kabloyu terminal ucundaki küçük daireden çek.

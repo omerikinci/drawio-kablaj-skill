@@ -25,7 +25,9 @@ Parça modülü (<proje>/parcalar/<ad>.py) şunu tanımlar:
     w=316,                                        # grup genişliği (opsiyonel, 100..460)
   )
 Çizim fonksiyonu f(d) Drawing nesnesine (0,0)-(w,h) içinde çizer; terminaller ortak.port()/lead()/stub() ile.
-Görünüş yüksekliği satıra sığmalı: 1-2 görünüş ≤310, 3-4 ≤310, 5-6 ≤236, 7-8 ≤170 px.
+Görünüş yüksekliği satıra sığmalı: 1-4 görünüş ≤310, 5-6 ≤236, 7-8 ≤170 px.
+Parça modülleri 'from ortak import ...' kullanır; bu, derle.py scripts/ klasörünü sys.path'e eklediği için çalışır
+(modülü tek başına 'python3 parcalar/x.py' ile çalıştırmak gerekmez).
 """
 from pathlib import Path
 import importlib.util, json, copy, sys, math, shutil
@@ -100,11 +102,12 @@ def build(proje, out, only):
             catalog.remove(page)
     else:
         (catalog, lib), entries = empty_files(), []
+    missing = [n for n in names if not (parcalar/f'{n}.py').exists()]
+    if missing:
+        sys.exit(f'modül bulunamadı ({parcalar}): {", ".join(missing)}')
     existing = {e['title'] for e in entries}
     for name in names:
         P = load(parcalar, name)
-        if P is None:
-            print('modül yok, atlandı:', name); continue
         w = P.get('w', 316); assert 100 <= w <= 460, (name, 'w 100..460 olmalı')
         views = P['views']; rows = math.ceil(len(views)/2)
         row_h = min(340, 800//rows)
@@ -169,8 +172,10 @@ def init(proje):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    if not args or args[0] in ('-h', '--help'):
-        sys.exit(__doc__)
+    if args and args[0] in ('-h', '--help'):
+        print(__doc__); sys.exit(0)
+    if not args:
+        print(__doc__, file=sys.stderr); sys.exit(2)
     if args[0] == '--init':
         init(Path(args[1])); sys.exit()
     proje = Path(args[0]).resolve()

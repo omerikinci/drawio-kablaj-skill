@@ -4,57 +4,65 @@ Kullanım:
   python3 qa.py <kutuphane.xml> [ilk] [son_dahil_degil] [--baslat] [--port 19227]
   --baslat : draw.io'yu kendi geçici profiliyle ve CDP portuyla başlatır, test bitince kapatır.
              (Vermezsen draw.io'yu kendin başlat: draw.io --remote-debugging-port=<port> --user-data-dir=<geçici>)
-Gerekir: pip install websocket-client  (ör. python3 -m venv /tmp/kablaj-venv && /tmp/kablaj-venv/bin/pip install websocket-client)
+Gerekir: pip install websocket-client (SKILL.md → Kurulum). Çıkış kodu: 0 = hata yok, 1 = hata var, 2 = kullanım hatası.
 
 Her girdi için: tek grup şekli, her terminal native port, fareyle isabet ediyor, tek bağlantı noktası
 port sınırında ve portConstraint yönünde; sonra HER terminalden sürükleyip bir hedefe kablo bağlanıyor mu bakar.
 Dikkat: test sürerken aynı makinede draw.io CLI dışa aktarma çalıştırma ve test edilen dosyayı
 draw.io'da açık tutma (dosya değişince pencere yeniden yüklenir, bağlantı kopar).
 """
-import sys, json, time, os, subprocess, tempfile, urllib.request
+import sys, json, time, os, shutil, subprocess, tempfile, urllib.request
 from pathlib import Path
 import xml.etree.ElementTree as E
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-argv = sys.argv[1:]
-if not argv or argv[0] in ('-h', '--help'):
-    sys.exit(__doc__)
-port_no = argv[argv.index('--port')+1] if '--port' in argv else os.environ.get('CDP_PORT', '19227')
-os.environ['CDP_PORT'] = port_no
-baslat = '--baslat' in argv
-pos = [a for i, a in enumerate(argv) if not a.startswith('--') and (i == 0 or argv[i-1] != '--port')]
-proc = None
-if baslat:
+
+def args():
+    argv = sys.argv[1:]
+    if argv and argv[0] in ('-h', '--help'):
+        print(__doc__); sys.exit(0)
+    port = argv[argv.index('--port')+1] if '--port' in argv else os.environ.get('CDP_PORT', '19227')
+    pos = [a for i, a in enumerate(argv) if not a.startswith('--') and (i == 0 or argv[i-1] != '--port')]
+    if not pos:
+        print(__doc__, file=sys.stderr); sys.exit(2)
+    return pos, port, '--baslat' in argv
+
+
+def drawio_baslat(port):
+    """draw.io'yu geçici profille başlatır; (süreç, profil) döner. Hazır olana kadar bekler."""
     from drawio_bin import drawio
     profil = tempfile.mkdtemp(prefix='kablaj-qa-')
     proc = subprocess.Popen([drawio(), '--disable-update', f'--user-data-dir={profil}',
-                             f'--remote-debugging-port={port_no}'],
+                             f'--remote-debugging-port={port}'],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    import atexit; atexit.register(proc.terminate)
-    for _ in range(80):
+    return proc, profil
+
+
+def hazir_bekle(port, sure=60):
+    """CDP sayfası açılıp draw.io'nun Graph/EditorUi sınıfları yüklenene kadar bekler."""
+    from cdp import js
+    son = time.time() + sure
+    while time.time() < son:
         try:
-            if 'webSocket' in urllib.request.urlopen(f'http://127.0.0.1:{port_no}/json/list', timeout=1).read().decode():
-                break
-        except Exception:
+            if 'webSocket' in urllib.request.urlopen(f'http://127.0.0.1:{port}/json/list', timeout=1).read().decode():
+                if js("typeof Graph!=='undefined' && typeof EditorUi!=='undefined' && typeof Editor!=='undefined'"):
+                    return
+        except (OSError, RuntimeError, SystemExit):
             pass
         time.sleep(0.5)
-    time.sleep(4)
-try:
-    from cdp import js, rpc
-except ModuleNotFoundError:
-    sys.exit('websocket-client gerekli: pip install websocket-client')
+    raise SystemExit(f'draw.io {sure} sn içinde hazır olmadı (CDP portu {port}).')
 
-lib = Path(pos[0]); start = int(pos[1]) if len(pos) > 1 else 0
-entries = json.loads(E.parse(lib).getroot().text)
-end = int(pos[2]) if len(pos) > 2 else len(entries)
-print(js(r"""(() => {
- document.querySelector('#tester')?.remove(); const shell=document.createElement('div'); shell.id='tester';
- shell.style.cssText='position:fixed;inset:0;background:white;z-index:99999;overflow:hidden';
- document.body.appendChild(shell);
- window.testGraph=new Graph(shell); testGraph.setConnectable(true);
- testGraph.connectionHandler.setEnabled(true); testGraph.allowDanglingEdges=true;
- window.readShapes=(xml)=>EditorUi.prototype.stringToCells.call({editor:new Editor(null,testGraph)},xml);
- return {width:shell.clientWidth,height:shell.clientHeight};})()"""))
+
+def kapat(proc, profil):
+    if proc is not None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill(); proc.wait()
+    if profil:
+        shutil.rmtree(profil, ignore_errors=True)
+
 
 static = r"""((xml)=>{
  const g=testGraph,m=g.getModel(); m.clear();
@@ -90,30 +98,66 @@ drag = r"""((xml,pin)=>{
  return [Math.round(pt.x),Math.round(pt.y),Math.round(t.getCenterX()),Math.round(t.getCenterY())];})(XML,PIN)"""
 
 def mouse(kind, x, y, buttons, button='none'):
+    from cdp import rpc
     rpc('Input.dispatchMouseEvent', type=kind, x=x, y=y, button=button, buttons=buttons,
         clickCount=int(kind != 'mouseMoved'))
 
-total = fails = 0
-for i in range(start, end):
-    e = entries[i]; X = json.dumps(e['xml'])
+
+def test(entries, start, end):
+    from cdp import js
+    js(r"""(() => {
+ document.querySelector('#tester')?.remove(); const shell=document.createElement('div'); shell.id='tester';
+ shell.style.cssText='position:fixed;inset:0;background:white;z-index:99999;overflow:hidden';
+ document.body.appendChild(shell);
+ window.testGraph=new Graph(shell); testGraph.setConnectable(true);
+ testGraph.connectionHandler.setEnabled(true); testGraph.allowDanglingEdges=true;
+ window.readShapes=(xml)=>EditorUi.prototype.stringToCells.call({editor:new Editor(null,testGraph)},xml);
+ return true;})()""")
+    total = fails = 0
+    for i in range(start, end):
+        e = entries[i]; X = json.dumps(e['xml'])
+        try:
+            names = js(static.replace('XML', X))
+        except RuntimeError as err:
+            fails += 1; print('HATA', i, e['title'], str(err)[:400]); continue
+        bad = 0
+        for pin in names:
+            # önce portun ortasından, olmazsa bağlantı noktasından (ince sembol uçları) sürükle;
+            # draw.io meşgulken tek tük kaçırma olabildiği için her yol iki kez denenir
+            for mode in ('false', 'true', 'false', 'true'):
+                x, y, tx, ty = js(drag.replace('XML', X).replace('PIN', json.dumps(pin)).replace('MODE', mode))
+                mouse('mouseMoved', x-9, y-9, 0); mouse('mouseMoved', x+1, y+1, 0); mouse('mouseMoved', x, y, 0)
+                time.sleep(.1); mouse('mouseMoved', x-1, y, 0)
+                mouse('mousePressed', x, y, 1, 'left'); mouse('mouseMoved', x, y+22, 1)
+                mouse('mouseMoved', tx-1, ty, 1); mouse('mouseMoved', tx, ty, 1); mouse('mouseReleased', tx, ty, 0, 'left')
+                ok = js("Object.values(testGraph.model.cells).some(e=>e.edge&&e.source===testPort&&e.target===testTarget)")
+                if ok:
+                    break
+            total += 1
+            if not ok:
+                bad += 1; print('SÜRÜKLEME BAŞARISIZ', i, e['title'], pin, (x, y))
+        fails += bad
+        print('ok' if names and not bad else 'HATA' if bad else 'TERMİNAL YOK', i, e['title'], len(names), 'terminal')
+    print(f'toplam sürükleme {total}, hata {fails}')
+    return fails
+
+
+def main():
+    pos, port, baslat = args()
+    os.environ['CDP_PORT'] = port
+    entries = json.loads(E.parse(pos[0]).getroot().text)
+    start = int(pos[1]) if len(pos) > 1 else 0
+    end = int(pos[2]) if len(pos) > 2 else len(entries)
+    proc = profil = None
     try:
-        names = js(static.replace('XML', X))
-    except RuntimeError as err:
-        fails += 1; print('HATA', i, e['title'], str(err)[:400]); continue
-    for pin in names:
-        # önce portun ortasından, olmazsa bağlantı noktasından (ince sembol uçları) sürükle
-        # draw.io meşgulken (ör. aynı anda dışa aktarma) tek tük kaçırma olabiliyor: her yolu iki kez dene
-        for mode in ('false', 'true', 'false', 'true'):
-            x, y, tx, ty = js(drag.replace('XML', X).replace('PIN', json.dumps(pin)).replace('MODE', mode))
-            mouse('mouseMoved', x-9, y-9, 0); mouse('mouseMoved', x+1, y+1, 0); mouse('mouseMoved', x, y, 0)
-            time.sleep(.1); mouse('mouseMoved', x-1, y, 0)
-            mouse('mousePressed', x, y, 1, 'left'); mouse('mouseMoved', x, y+22, 1)
-            mouse('mouseMoved', tx-1, ty, 1); mouse('mouseMoved', tx, ty, 1); mouse('mouseReleased', tx, ty, 0, 'left')
-            ok = js("Object.values(testGraph.model.cells).some(e=>e.edge&&e.source===testPort&&e.target===testTarget)")
-            if ok: break
-        total += 1
-        if not ok:
-            fails += 1; print('SÜRÜKLEME BAŞARISIZ', i, e['title'], pin, (x, y))
-    print('ok' if names else 'TERMİNAL YOK', i, e['title'], len(names), 'terminal')
-print(f'toplam sürükleme {total}, hata {fails}')
-sys.exit(1 if fails else 0)
+        if baslat:
+            proc, profil = drawio_baslat(port)
+        hazir_bekle(port)
+        fails = test(entries, start, end)
+    finally:
+        kapat(proc, profil)
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == '__main__':
+    main()

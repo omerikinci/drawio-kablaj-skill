@@ -9,8 +9,14 @@ ADAYLAR = [
 ]
 
 def drawio():
-    if os.environ.get('DRAWIO'):
-        return os.environ['DRAWIO']
+    env = os.environ.get('DRAWIO')
+    if env:
+        path = Path(env)
+        if path.suffix == '.app':                      # macOS: uygulama paketi verilmişse içindeki ikili
+            path = path/'Contents'/'MacOS'/'draw.io'
+        if not path.is_file():
+            sys.exit(f'DRAWIO={env} geçerli bir draw.io çalıştırılabilir dosyası değil ({path} yok).')
+        return str(path)
     for name in ('drawio', 'draw.io'):
         found = shutil.which(name)
         if found:

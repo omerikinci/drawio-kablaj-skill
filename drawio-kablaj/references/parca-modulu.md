@@ -33,11 +33,12 @@ PARCA = dict(
 | Metot | Not |
 | --- | --- |
 | `cell(x, y, w, h, style, value='', port=None, tooltip=None)` | Ham hücre. `port=` verilirse terminal nesnesi olur; bunun yerine `port()` kullan. |
-| `rect(x, y, w, h, fill='#ffffff', stroke=INK, extra='')` | `extra`: ek stil, ör. `'rounded=1;arcSize=10;'` |
+| `rect(x, y, w, h, fill='#ffffff', stroke=INK, extra='')` | `extra`: ek stil, ör. `'rounded=1;arcSize=10;'` ya da `'dashed=1;dashPattern=3 2;'` |
 | `circle(x, y, çap, fill='#ffffff')` | Merkezden çizer. |
-| `label(x, y, w, h, metin, size=11, align='center', bold=False, color=INK, link=None)` | |
-| `path([(x, y), …], fill='none', closed=False)` | Çoklu çizgi ya da çokgen (stencil). |
-| `marker(x, y, down=True)` · `socket(x, y)` · `square(x, y)` | Pin 1 üçgeni, dişi yuva, kare ped. |
+| `label(x, y, w, h, metin, size=11, align='center', bold=False, color=INK, link=None)` | `align`: `left`, `center`, `right`. `link` verilirse tıklanabilir. |
+| `path([(x, y), …], fill='none', closed=False, dashed=False, stroke=INK, extra='')` | Çoklu çizgi ya da çokgen (stencil). Kesikli ya da gri yardımcı çizgiler için `dashed` ve `stroke`. |
+| `marker(x, y, down=True)` | Pin 1 üçgeni; ucu (x, y) noktasından aşağı (`down=False` → yukarı) bakar. |
+| `socket(x, y, size=12)` · `square(x, y, size=6)` | Dişi yuva (iç içe kare), metal kare ped. Merkezden çizilir. |
 
 ## Yardımcılar (`ortak`)
 | Fonksiyon | Ne yapar |
@@ -46,7 +47,14 @@ PARCA = dict(
 | `lead(d, ad, pin_xy, port_xy, eksen, dashed=False)` | Pinden porta L biçimli hat çizer ve portu koyar. Arkada kalan pinler için `dashed=True`. |
 | `stub(d, x, y, ad, east)` | Sembol bacağı. `east=True` → sağa çıkar, bağlantı noktası dış uçta. |
 | `pinrow(d, [(x, ad)], y)` | Alt kenarda etiketli, düz port sırası. |
-| `line`, `dline`, `drect`, `tab`, `screw`, `earth`, `fuse`, `dot` | Çizgi, kesikli dikey çizgi, kesikli dikdörtgen, faston bıçağı, vida, toprak işareti, sigorta, nokta. |
+| `line(d, a, b)` | Düz çizgi, a ve b `(x, y)` noktaları. |
+| `dline(d, x, y1, y2)` | Kesikli dikey çizgi (gizli kenar, eksen). |
+| `drect(d, x, y, w, h)` | Kesikli dikdörtgen (arkada kalan gövde ya da modül). |
+| `tab(d, x, y, w=12, h=32, hole=True)` | Faston bıçağı; (x, y) üst orta noktası, aşağı uzanır. |
+| `screw(d, x, y, çap)` | Vida başı (çarpı işaretli metal daire). |
+| `earth(d, x, y)` | Toprak işareti; (x, y) üst ucu. |
+| `fuse(d, x, y, w=36, h=12)` | Sigorta sembolü; (x, y) sol orta noktası. |
+| `dot(d, x, y, r=3.5)` | Dolu nokta (bağlantı noktası, pin 1 işareti). |
 
 Renkler: `INK` çizgi, `LIGHT` plastik gövde, `METAL` metal kontak, `GRAY` ikincil yazı, beyaz.
 

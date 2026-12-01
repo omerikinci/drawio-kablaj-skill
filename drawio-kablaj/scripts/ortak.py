@@ -65,7 +65,8 @@ class Drawing:
                 del cell.attrib[key]
             wrapper.append(cell)
 
-    def path(self,points,fill='none',closed=False):
+    def path(self,points,fill='none',closed=False,dashed=False,stroke=INK,extra=''):
+        """Çoklu çizgi / çokgen. dashed=True kesikli çizer; extra ek draw.io stili."""
         x,y = (min(p[i] for p in points) for i in range(2))
         w,h = (max(max(p[i] for p in points)-origin,1) for i,origin in enumerate((x,y)))
         shape = ET.Element('shape', w=str(w), h=str(h), aspect='variable', strokewidth='inherit')
@@ -78,7 +79,8 @@ class Drawing:
         ET.SubElement(fore,'stroke' if fill=='none' else 'fillstroke')
         compressor = zlib.compressobj(wbits=-15)
         data = base64.b64encode(compressor.compress(ET.tostring(shape))+compressor.flush()).decode()
-        self.cell(x,y,w,h,f'shape=stencil({data});strokeColor={INK};fillColor={fill};')
+        dash = 'dashed=1;dashPattern=3 2;' if dashed else ''
+        self.cell(x,y,w,h,f'shape=stencil({data});strokeColor={stroke};fillColor={fill};{dash}{extra}')
 
     def marker(self, x,y,down=True):
         sy = 1 if down else -1
@@ -147,10 +149,7 @@ def lead(d, key, a, b, axis, dashed=False, size=10):
     dx, dy, _ = DIRS[axis]
     ex, ey = b[0]-dx*size/2, b[1]-dy*size/2
     pts = [a, (ex, ey)] if a[0] == ex or a[1] == ey else [a, (a[0], ey) if dx else (ex, a[1]), (ex, ey)]
-    d.path(pts)
-    if dashed:
-        cell = d.root[-1]
-        cell.set('style', cell.get('style')+'dashed=1;dashPattern=3 2;')
+    d.path(pts, dashed=dashed)
     port(d, key, b[0], b[1], axis, size)
 
 def pinrow(d, items, y, label_above=True, size=10):

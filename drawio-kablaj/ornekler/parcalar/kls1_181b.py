@@ -35,10 +35,7 @@ SRC = 'https://img.klsele.com/admin/product_upload/20260914084106KLS1-181B%20%20
 def _fan_lead(d, key, ax, ay, bx, by, y_bend, axis, dashed=False):
     """Pin ucundan gövde dışına çakışmasız dik kırımlı bağlantı hattı + port."""
     pts = [(ax, ay), (ax, y_bend), (bx, y_bend)]
-    d.path(pts)
-    if dashed:
-        cell = d.root[-1]
-        cell.set('style', cell.get('style') + 'dashed=1;dashPattern=3 2;')
+    d.path(pts, dashed=dashed)
     lead(d, key, (bx, y_bend), (bx, by), axis, dashed=dashed)
 
 
@@ -84,7 +81,7 @@ def ust(d):
         ax = CX + mm_x * PX
         d.rect(ax - 3.5, contact_y - 2, 7, 6, METAL)
         _fan_lead(d, key, ax, contact_y - 2, px, y_port, yb, 'north')
-        d.label(px - 26, 13, 52, 14, key, 9, bold=(key == '1 VBUS'))
+        d.label(px + 4, y_port + 6, 52, 14, key, 9, 'left', bold=(key == '1 VBUS'))
 
     # Pin 1 işareti
     d.marker(CX + PIN_XS[0] * PX, cy + md / 2 + 9, down=False)
@@ -238,7 +235,7 @@ def alt(d):
         d.circle(ax, y_pin, 9, METAL)
         d.circle(ax, y_pin, 4, '#ffffff')
         _fan_lead(d, key, ax, y_pin - 4.5, px, y_port, yb, 'north')
-        d.label(px - 26, 13, 52, 14, key, 9, bold=(key == '1 VBUS'))
+        d.label(px + 4, y_port + 6, 52, 14, key, 9, 'left', bold=(key == '1 VBUS'))
 
     # Pin 1 işareti (sağda!)
     d.marker(CX + PIN_XS[3] * PX, cy + md / 2 + 9, down=False)

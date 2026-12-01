@@ -14,7 +14,7 @@ def ust(d):
         x = 158+mm*PX
         d.circle(x, 40+2.5*PX, 10, METAL)
         lead(d, key, (x, 40+5*PX), (x, 40+5*PX+30), 'south')   # gövdeden dışarı uzanan uç + port
-        d.label(x-12, 40+5*PX+40, 24, 13, key, 10)
+        d.label(x+3, 40+5*PX+10, 24, 13, key, 10, 'left')   # etiket gövde tarafında, kablo yolunda değil
 
 def sembol(d):
     d.rect(118, 30, 80, 70, '#ffffff')

@@ -20,12 +20,20 @@ Her parça bir Python modülüdür (`PARCA`). `scripts/derle.py` modülleri iki 
 Bütün terminaller **native port**'tur: gövdenin dışında görünür bir uç dairesi, tek bağlantı noktası ve tek yön. Böylece draw.io'nun dik açılı kablo yönlendiricisi kabloyu parçanın dışına çıkarır, çizimin üstünden geçirmez.
 
 ## Kurulum (bir kez)
-- Python 3.9+. Derleme, kontrol ve önizleme için ek paket gerekmez.
-- [draw.io masaüstü](https://www.drawio.com) önizleme ve sürükleme testi için gerekir. Kurulu değilse ya da standart yerde değilse yolunu `DRAWIO=<yol>` ile ver.
-- Sürükleme testi için `websocket-client` gerekir:
-  `python3 -m venv /tmp/kablaj-venv && /tmp/kablaj-venv/bin/pip install websocket-client`
+- Python 3.9+. Derleme ve statik kontrol için ek paket gerekmez.
+- [draw.io masaüstü](https://www.drawio.com) önizleme ve sürükleme testi için gerekir.
+  - Standart yerde değilse yolunu `DRAWIO=<yol>` ile ver. macOS'ta `.app` paketi de olur.
+  - Ekranı olmayan bir Linux sunucuda `onizle.py` ve `qa.py` komutlarını `xvfb-run -a` ile çalıştır.
+- Sürükleme testi için `websocket-client` gerekir. Kendi sanal ortamına kur:
+  - macOS / Linux: `python3 -m venv .venv && .venv/bin/pip install websocket-client`, çalıştırma `.venv/bin/python`.
+  - Windows: `py -m venv .venv && .venv\Scripts\pip install websocket-client`, çalıştırma `.venv\Scripts\python`.
 
-`<skill>` aşağıda bu SKILL.md'nin bulunduğu klasördür.
+Aşağıda:
+- `<skill>`: bu SKILL.md'nin bulunduğu klasör.
+- `<py>`: websocket-client kurulu Python.
+- `<kutuphane>` ve `<katalog>`: `kablaj.json`'daki dosya adları, uzantıları dahil.
+
+Bütün betikler `--help` ile kullanımını gösterir. Çıkış kodları: 0 = sorun yok, 1 = hata bulundu, 2 = yanlış kullanım.
 
 ## İş akışı
 1. **Proje:** `python3 <skill>/scripts/derle.py --init <proje>` komutu `kablaj.json` ve `parcalar/_ornek.py` dosyalarını oluşturur. Mevcut bir projeye ekliyorsan `kablaj.json`'daki `sira` ve `taban` alanlarına bak.
@@ -42,16 +50,17 @@ Bütün terminaller **native port**'tur: gövdenin dışında görünür bir uç
    - Her terminal için `lead()` ile gövdenin **dışına** bir `port()` koy.
    - Aynı kenardaki portlar aynı yöne bakar ve aralarında en az 20 px olur.
    - Sık aralıklı pinleri sırayı bozmadan açarak dağıt.
+   - Pin etiketini tercihen portun gövde tarafına, hattın yanına koy.
 5. **Doğrula:** Ayrıntılar → [references/dogrulama.md](references/dogrulama.md). Hata 0 olana kadar tekrarla.
    ```bash
-   python3 <skill>/scripts/derle.py <proje> --sadece <ad> --cikis /tmp/k         # yapısal kontroller (assert)
-   python3 <skill>/scripts/onizle.py /tmp/k/<katalog>.drawio /tmp/k/png          # PNG'ye bak: üst üste binme, aynalama, pin sırası
-   /tmp/kablaj-venv/bin/python <skill>/scripts/qa.py /tmp/k/<kutuphane>.xml --baslat   # gerçek fare sürüklemesi, "hata 0" ile bitmeli
+   python3 <skill>/scripts/derle.py <proje> --sadece <ad> --cikis <tmp>      # yapısal kontroller (assert)
+   python3 <skill>/scripts/onizle.py <tmp>/<katalog> <tmp>/png              # PNG'ye bak: üst üste binme, aynalama, pin sırası
+   <py> <skill>/scripts/qa.py <tmp>/<kutuphane> --baslat                    # gerçek fare sürüklemesi, "hata 0" ile bitmeli
    ```
    PNG'ye mutlaka bak. Statik kontroller yanlış aynalamayı ya da yazıların üst üste binmesini yakalamaz.
 6. **Yayınla:**
    - `python3 <skill>/scripts/derle.py <proje>` ile asıl dosyaları üret.
-   - `python3 <skill>/scripts/kontrol.py <proje>/<kutuphane>.xml` ile bütün kütüphaneyi kontrol et.
+   - `python3 <skill>/scripts/kontrol.py <proje>/<kutuphane>` ile bütün kütüphaneyi kontrol et.
    - Sürükleme testini çalıştır.
    - Önizlemeleri güncelle.
 
@@ -71,4 +80,4 @@ Ajan bitince sonucunu kendin kontrol et:
 - **Arka ya da alt görünüşte aynalamayı unutmak:** Arkadan bakınca sağ ile sol yer değiştirir. Lehim tarafından bakış da aynıdır.
 - **Mağaza adını ya da stok kodunu üretici gibi yazmak:** Üretici bilinmiyorsa bunu açıkça belirt.
 - **Test sürerken draw.io CLI dışa aktarma çalıştırmak, ya da test edilen dosyayı draw.io'da açık tutmak:** Sahte hatalar çıkar ya da bağlantı kopar.
-- **Zsh'de `set -- $degisken`:** Kelimelere bölmez. Döngüde fonksiyon ya da dizi kullan.
+- **Parça modülünü tek başına çalıştırmak:** `from ortak import …` yalnız `derle.py` üzerinden çalışır, çünkü `scripts/` klasörünü yola derle.py ekler.
