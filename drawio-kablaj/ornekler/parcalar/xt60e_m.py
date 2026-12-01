@@ -9,7 +9,7 @@ Kaynaklar:
   https://www.motorobit.com/xt60e-m-panel-tipi-erkek-konnektor-xt60
 
 Tek ölçek: PX = 7.0 px/mm.
-Polarite: Artı (+) düz/kare uçta, eksi (−) pahlı uçta (ortak.py XT60-M ile uyumlu).
+Polarite: Artı (+) düz/kare uçta, eksi (−) pahlı uçta (AMASS XT60 standardı).
 """
 import math
 from ortak import INK, LIGHT, METAL, GRAY, port, lead, stub, line, dline
@@ -215,7 +215,7 @@ def ust_gorunus(d):
 
 
 def sembol(d):
-    """Bağlantı sembolü · 2 pin erkek güç konnektörü (ortak.py XT60-M yönüyle uyumlu)."""
+    """Bağlantı sembolü · 2 pin erkek güç konnektörü (AMASS XT60 yönüyle)."""
     d.rect(60, 18, 196, 134, LIGHT)
     d.label(62, 24, 192, 18, 'XT60E-M', 12, bold=True)
     d.label(62, 42, 192, 14, 'Panel tipi erkek · 30 A / 500 V DC', 9, color=GRAY)

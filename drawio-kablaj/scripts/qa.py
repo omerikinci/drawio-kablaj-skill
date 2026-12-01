@@ -24,10 +24,18 @@ def args():
     ap.add_argument('ilk', nargs='?', type=int, default=0, help='ilk girdi (0 tabanlı)')
     ap.add_argument('son', nargs='?', type=int, help='son girdi (dahil değil)')
     ap.add_argument('--baslat', action='store_true', help="draw.io'yu geçici profille başlat, sonunda kapat")
-    ap.add_argument('--port', default=os.environ.get('CDP_PORT', '19227'), help='CDP portu (varsayılan 19227)')
+    ap.add_argument('--port', type=int, default=int(os.environ.get('CDP_PORT', '19227')), help='CDP portu (varsayılan 19227)')
     a = ap.parse_args()
     if not a.kutuphane.is_file():
         ap.error(f'dosya yok: {a.kutuphane}')
+    if not 1 <= a.port <= 65535:
+        ap.error(f'geçersiz port: {a.port}')
+    a.entries = json.loads(E.parse(a.kutuphane).getroot().text)
+    if not a.entries:
+        sys.exit(f'kütüphane boş: {a.kutuphane}')
+    a.son = len(a.entries) if a.son is None else a.son
+    if not 0 <= a.ilk < a.son <= len(a.entries):
+        ap.error(f'geçersiz aralık [{a.ilk}, {a.son}): kütüphanede {len(a.entries)} girdi var')
     return a
 
 
@@ -35,9 +43,10 @@ def drawio_baslat(port):
     """draw.io'yu geçici profille başlatır; (süreç, profil) döner."""
     from drawio_bin import drawio
     profil = tempfile.mkdtemp(prefix='kablaj-qa-')
+    log = open(Path(profil)/'drawio-stderr.txt', 'w')
     proc = subprocess.Popen([drawio(), '--disable-update', f'--user-data-dir={profil}',
                              f'--remote-debugging-port={port}'],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            stdout=subprocess.DEVNULL, stderr=log)
     return proc, profil
 
 
@@ -48,13 +57,22 @@ def hazir_bekle(port, proc, sure):
     hata = None
     while time.time() < son:
         if proc is not None and proc.poll() is not None:
+            try:
+                kuyruk = (Path(proc.args[2].split('=', 1)[1])/'drawio-stderr.txt').read_text()[-600:]
+            except OSError:
+                kuyruk = ''
             raise SystemExit(f'draw.io başlar başlamaz kapandı (çıkış kodu {proc.returncode}). '
-                             'Ekranı olmayan Linux\'ta: xvfb-run -a python3 qa.py ...')
+                             f'Ekranı olmayan Linux\'ta: xvfb-run -a python3 qa.py ...\n{kuyruk}')
         try:
             if cdp.js("typeof Graph!=='undefined' && typeof EditorUi!=='undefined' && typeof Editor!=='undefined'"):
                 return
         except Exception as err:          # bağlantı/sayfa henüz hazır değil: yeniden dene
             hata = err
+            if cdp._ws is not None:
+                try:
+                    cdp._ws.close()
+                except Exception:
+                    pass
             cdp._ws = None
         time.sleep(0.5)
     ipucu = '' if proc is not None else ' draw.io açık değilse --baslat ekle.'
@@ -155,12 +173,13 @@ def test(entries, start, end):
 
 def main():
     a = args()
-    os.environ['CDP_PORT'] = a.port
-    import cdp
+    os.environ['CDP_PORT'] = str(a.port)
+    import cdp, signal
     if cdp.websocket is None:
         raise SystemExit('websocket-client gerekli: pip install websocket-client (SKILL.md → Kurulum)')
-    entries = json.loads(E.parse(a.kutuphane).getroot().text)
-    end = len(entries) if a.son is None else a.son
+    entries, end = a.entries, a.son
+    # SIGTERM (zaman aşımı, orkestratör) gelince de finally çalışsın: draw.io kapanır, profil silinir
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     proc = profil = None
     try:
         if a.baslat:

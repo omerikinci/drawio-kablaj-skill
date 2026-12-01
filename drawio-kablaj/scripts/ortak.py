@@ -3,10 +3,10 @@
 graph()   -> boş mxGraphModel (model, root)
 Drawing   -> hücre üretir: cell / rect / circle / label / path / marker / socket / square
 Terminal yardımcıları (kablo bağlanabilen native portlar):
-  port(d, ad, x, y, eksen)            görünür uç dairesi; tek bağlantı noktası dış kenarda
-  lead(d, ad, pin_noktasi, port_merkezi, eksen, dashed=False)  pinden dışarıdaki porta hat + port
+  port(d, ad, x, y, eksen, size=10)   görünür uç dairesi (çap size); tek bağlantı noktası dış kenarda
+  lead(d, ad, pin_noktasi, port_merkezi, eksen, dashed=False, size=10)  pinden dışarıdaki porta hat + port
   stub(d, x, y, ad, east)             sembol bacağı (22x3), bağlantı noktası dış uçta
-  pinrow(d, [(x, ad)], y)             alt kenarda düz port sırası
+  pinrow(d, [(x, ad)], y, label_above=True, size=10)  alt kenarda düz port sırası (size = etiket yazı boyu)
 Çizim yardımcıları: line, dline, drect, tab, screw, earth, fuse, dot
 Renkler: INK (çizgi), LIGHT (gövde), METAL (metal kontak), GRAY (ikincil yazı)
 """
@@ -50,8 +50,9 @@ class Drawing:
     def rect(self, x,y,w,h, fill='#ffffff', stroke=INK, extra='', port=None):
         return self.cell(x,y,w,h,f'rounded=0;strokeColor={stroke};fillColor={fill};{extra}',port=port)
 
-    def circle(self,x,y,d,fill='#ffffff'):
-        self.cell(x-d/2,y-d/2,d,d,f'ellipse;strokeColor={INK};fillColor={fill};')
+    def circle(self,x,y,d,fill='#ffffff',stroke=INK,dashed=False,extra=''):
+        dash = 'dashed=1;dashPattern=3 2;' if dashed else ''
+        self.cell(x-d/2,y-d/2,d,d,f'ellipse;strokeColor={stroke};fillColor={fill};{dash}{extra}')
 
     def label(self,x,y,w,h,value,size=11,align='center',bold=False,color=INK,link=None):
         id_ = self.cell(x,y,w,h,f'text;html=1;align={align};verticalAlign=middle;spacing=0;'

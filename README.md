@@ -59,3 +59,25 @@ drawio-kablaj/
   scripts/                 ortak.py, derle.py, kontrol.py, onizle.py, qa.py, cdp.py, drawio_bin.py, sablon_parca.py
   ornekler/                5 örnek parça modülü, derlenmiş kütüphane/katalog, PNG önizlemeler
 ```
+
+## Değerlendirme
+
+Skill'i hiç görmemiş üç ayrı ajan (Gemini 4 Neon) GitHub'dan indirip yalnız SKILL.md'yi izleyerek sıfırdan birer parça çizdi ve puanladı. Her turdan sonra bulunan sorunlar düzeltildi.
+
+| Ölçüt | 1. tur (JST B2B-XH-A) | 2. tur (KF301-2P) | 3. tur (Omron B3F-1000) |
+| --- | :---: | :---: | :---: |
+| Anlaşılırlık | 8 | 8 | 9 |
+| Eksiksizlik | 7 | 8 | 9 |
+| Araçların güvenilirliği | 7 | 7 | 8 |
+| Başka bilgisayarda çalışma | 6 | 8 | 8 |
+| Çıktı kalitesi | 9 | 9 | 9 |
+| **Genel** | **7** | **8** | **9** |
+
+3. turdan sonra düzeltilen uç durumlar bağımsız olarak yeniden puanlanmadı. Bunlar:
+- aralık ve sayısal argüman doğrulaması;
+- SIGTERM gelince draw.io'yu kapatıp geçici profili silme;
+- başlangıç hatasının gösterilmesi;
+- boş `pins` ya da `views` reddi;
+- `--sadece` kullanılırken `--cikis` zorunluluğu.
+
+Her biri elle denenip doğrulandı.

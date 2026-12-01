@@ -5,7 +5,8 @@ from pathlib import Path
 ADAYLAR = [
     '/Applications/draw.io.app/Contents/MacOS/draw.io',               # macOS
     '/usr/bin/drawio', '/opt/drawio/drawio', '/snap/bin/drawio',       # Linux
-    r'C:\Program Files\draw.io\draw.io.exe',                           # Windows
+    r'C:\Program Files\draw.io\draw.io.exe',                           # Windows (tüm kullanıcılar)
+    os.path.expandvars(r'%LOCALAPPDATA%\Programs\draw.io\draw.io.exe'), # Windows (kullanıcı kurulumu)
 ]
 
 def drawio():

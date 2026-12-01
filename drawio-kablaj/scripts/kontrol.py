@@ -22,6 +22,10 @@ if not args.kutuphane.is_file():
 entries = json.loads(E.parse(args.kutuphane).getroot().text)
 a = args.ilk
 b = len(entries) if args.son is None else args.son
+if not entries:
+    sys.exit(f'kütüphane boş: {args.kutuphane}')
+if not 0 <= a < b <= len(entries):
+    ap.error(f'geçersiz aralık [{a}, {b}): kütüphanede {len(entries)} girdi var (0 tabanlı, son dahil değil)')
 bad = 0
 for i in range(a, b):
     e = entries[i]

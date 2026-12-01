@@ -34,7 +34,7 @@ PARCA = dict(
 | --- | --- |
 | `cell(x, y, w, h, style, value='', port=None, tooltip=None)` | Ham hücre. `port=` verilirse terminal nesnesi olur; bunun yerine `port()` kullan. |
 | `rect(x, y, w, h, fill='#ffffff', stroke=INK, extra='')` | `extra`: ek stil, ör. `'rounded=1;arcSize=10;'` ya da `'dashed=1;dashPattern=3 2;'` |
-| `circle(x, y, çap, fill='#ffffff')` | Merkezden çizer. |
+| `circle(x, y, çap, fill='#ffffff', stroke=INK, dashed=False, extra='')` | Merkezden çizer. Gizli dairesel parçalar için `dashed=True`. |
 | `label(x, y, w, h, metin, size=11, align='center', bold=False, color=INK, link=None)` | `align`: `left`, `center`, `right`. `link` verilirse tıklanabilir. |
 | `path([(x, y), …], fill='none', closed=False, dashed=False, stroke=INK, extra='')` | Çoklu çizgi ya da çokgen (stencil). Kesikli ya da gri yardımcı çizgiler için `dashed` ve `stroke`. |
 | `marker(x, y, down=True)` | Pin 1 üçgeni; ucu (x, y) noktasından aşağı (`down=False` → yukarı) bakar. |
@@ -46,7 +46,7 @@ PARCA = dict(
 | `port(d, ad, x, y, eksen, size=10)` | Uç dairesi (çapı `size`), merkezi (x, y). `eksen`: `west`, `east`, `north`, `south` (kablonun çıkış yönü). |
 | `lead(d, ad, pin_xy, port_xy, eksen, dashed=False, size=10)` | Pinden porta L biçimli hat çizer ve portu koyar. Arkada kalan pinler için `dashed=True`. |
 | `stub(d, x, y, ad, east)` | Sembol bacağı. `east=True` → sağa çıkar, bağlantı noktası dış uçta. |
-| `pinrow(d, [(x, ad)], y, label_above=True, size=10)` | Alt kenarda (`south`) etiketli düz port sırası; etiket varsayılan olarak portun üstünde, gövde tarafında. |
+| `pinrow(d, [(x, ad)], y, label_above=True, size=10)` | Alt kenarda (`south`) etiketli düz port sırası; etiket varsayılan olarak portun üstünde, gövde tarafında. **Burada `size` etiketin yazı boyudur** (port çapı her zaman 10). |
 | `line(d, a, b)` | Düz çizgi, a ve b `(x, y)` noktaları. |
 | `dline(d, x, y1, y2)` | Kesikli dikey çizgi (gizli kenar, eksen). |
 | `drect(d, x, y, w, h)` | Kesikli dikdörtgen (arkada kalan gövde ya da modül). |

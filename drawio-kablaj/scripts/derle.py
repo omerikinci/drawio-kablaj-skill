@@ -74,9 +74,10 @@ def check_terminals(title, ir, w, h, expected):
         axis = st.get('portConstraint'); assert axis in EDGE, (title, name, 'portConstraint yok')
         pts = json.loads(st.get('points', '[]')); assert len(pts) == 1, (title, name, 'tek bağlantı noktası olmalı')
         k, v = EDGE[axis]; assert pts[0][0 if k == 'x' else 1] == v, (title, name, f'bağlantı noktası {axis} kenarında değil')
-        assert st.get('pointerEvents') == '1' or 'fillColor' in st, (title, name, 'pointerEvents=1 gerekli')
+        assert st.get('pointerEvents') == '1' or st.get('fillColor') not in (None, '', 'none'), (title, name, 'pointerEvents=1 gerekli')
         assert -0.5 <= x and -0.5 <= y and x+cw <= w+0.5 and y+ch <= h+0.5, (title, name, 'terminal grup sınırı dışında', (x, y, cw, ch), (w, h))
         boxes.append((name, x, y, x+cw, y+ch))
+    assert names, (title, 'terminal yok')
     assert len(names) == len(set(names)), (title, 'tekrarlanan terminal adı', names)
     assert set(names) == set(expected), (title, 'terminal kümesi farklı', sorted(names), sorted(expected))
     for i, a in enumerate(boxes):
@@ -112,7 +113,10 @@ def build(proje, out, only):
     for name in names:
         P = load(parcalar, name)
         w = P.get('w', 316); assert 100 <= w <= 460, (name, 'w 100..460 olmalı')
-        views = P['views']; rows = math.ceil(len(views)/2)
+        views = P['views']
+        assert views, (name, 'views boş')
+        assert P.get('pins'), (name, 'pins boş')
+        rows = math.ceil(len(views)/2)
         row_h = min(340, 800//rows)
         model, root = graph()
         model.set('pageHeight', '1020'); model.set('pageWidth', '1120')
@@ -190,6 +194,8 @@ def main():
     proje = a.proje.resolve()
     if not proje.is_dir():
         ap.error(f'proje klasörü yok: {proje}')
+    if a.sadece and not a.cikis:
+        ap.error('--sadece deneme içindir: projenin asıl dosyalarının üzerine yazmamak için --cikis KLASOR ver')
     build(proje, a.cikis or proje, a.sadece or [])
 
 
