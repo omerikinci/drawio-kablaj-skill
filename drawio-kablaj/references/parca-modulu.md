@@ -1,0 +1,58 @@
+# Parça modülü
+
+`<proje>/parcalar/<ad>.py`. Adı `_` ile başlayan dosyalar (şablonlar) tam derlemeye girmez.
+
+```python
+from ortak import INK, LIGHT, METAL, GRAY, port, lead, stub, line, dline, drect, dot
+
+PX = 6.0            # px/mm — bütün fiziksel görünüşlerde aynı
+CX = 158            # grup merkez x (w=316 için)
+
+def on(d):          # Drawing nesnesine (0,0)-(w,h) içinde çiz
+    ...
+def sembol(d):
+    ...
+
+PARCA = dict(
+    brand='KLS', part='L-KLS1-181B-W',
+    desc='USB 2.0 Tip-A dişi · dikey THT',                  # sayfa alt başlığı
+    source='https://…pdf', source_label='Üretici teknik çizimi',
+    note='Pin sırası … çiziminden. … temsilidir; ölçerek doğrula.',  # en çok ~2 satır
+    pins=('1 VBUS', '2 D−', '3 D+', '4 GND', 'SH1', 'SH2'),
+    views=[('Üst görünüş', 230, ust), ('Ön görünüş', 230, on),
+           ('Alt görünüş', 200, alt), ('Bağlantı sembolü', 190, sembol)],
+    w=316,                                                  # 100..460
+)
+```
+
+- `views` öğesi: `(ad, yükseklik, fonksiyon[, bu görünüşün pinleri])`. Bir görünüşte farklı terminal kümesi varsa dördüncü alanı kullan (ör. IEC soketin ön yüzünde L/PE/N, arka yüzünde N/PE/F).
+- Yükseklik sınırı görünüş sayısına göre değişir: 1–4 görünüş ≤ 310 px, 5–6 görünüş ≤ 236 px, 7–8 görünüş ≤ 170 px. `derle.py` bunu assert ile kontrol eder.
+- Görünüş adları (Türkçe kütüphane için): `Üst görünüş`, `Ön görünüş`, `Yan görünüş`, `Arka görünüş`, `Alt görünüş`, `Bağlantı sembolü`. Her görünüşün altına bakış yönünü yazan küçük gri bir açıklama koy, ör. "Arkadan bakış (lehim tarafı) · Pin 1 sağda".
+
+## Drawing API (`ortak.Drawing`)
+| Metot | Not |
+| --- | --- |
+| `cell(x, y, w, h, style, value='', port=None, tooltip=None)` | Ham hücre. `port=` verilirse terminal nesnesi olur; bunun yerine `port()` kullan. |
+| `rect(x, y, w, h, fill='#ffffff', stroke=INK, extra='')` | `extra`: ek stil, ör. `'rounded=1;arcSize=10;'` |
+| `circle(x, y, çap, fill='#ffffff')` | Merkezden çizer. |
+| `label(x, y, w, h, metin, size=11, align='center', bold=False, color=INK, link=None)` | |
+| `path([(x, y), …], fill='none', closed=False)` | Çoklu çizgi ya da çokgen (stencil). |
+| `marker(x, y, down=True)` · `socket(x, y)` · `square(x, y)` | Pin 1 üçgeni, dişi yuva, kare ped. |
+
+## Yardımcılar (`ortak`)
+| Fonksiyon | Ne yapar |
+| --- | --- |
+| `port(d, ad, x, y, eksen)` | 10 px'lik uç dairesi, merkezi (x, y). `eksen`: `west`, `east`, `north`, `south` (kablonun çıkış yönü). |
+| `lead(d, ad, pin_xy, port_xy, eksen, dashed=False)` | Pinden porta L biçimli hat çizer ve portu koyar. Arkada kalan pinler için `dashed=True`. |
+| `stub(d, x, y, ad, east)` | Sembol bacağı. `east=True` → sağa çıkar, bağlantı noktası dış uçta. |
+| `pinrow(d, [(x, ad)], y)` | Alt kenarda etiketli, düz port sırası. |
+| `line`, `dline`, `drect`, `tab`, `screw`, `earth`, `fuse`, `dot` | Çizgi, kesikli dikey çizgi, kesikli dikdörtgen, faston bıçağı, vida, toprak işareti, sigorta, nokta. |
+
+Renkler: `INK` çizgi, `LIGHT` plastik gövde, `METAL` metal kontak, `GRAY` ikincil yazı, beyaz.
+
+## Görünüş kuralları
+- **Ön / üst (eşleşme yüzü):** Kullanıcının panelden ya da parçanın karşısından gördüğü yüz.
+- **Arka / alt (lehim tarafı):** Ön görünüşün yatay aynası, `x_arka = W − x_ön`. Pin 1 karşı tarafa geçer.
+- **Yan / kenar profili:** Görüş doğrultusunda üst üste binen pinlerden en yakındakinin hattı düz, arkadakilerin hattı kesikli çizilir. Bütün pinler ayrı portlara açılır.
+- **Üst üste monteli modüller** (LCD + I2C kartı gibi): Ön görünüşte arkada kalan kart kesikli, arka görünüşte ayrıntılı çizilir. Kenar profilinde katmanlar (çerçeve, ana kart, başlık, modül kartı) kalınlıklarıyla gösterilir. Terminaller yalnız dışarı açılan konnektörün pinleridir.
+- **Sembol:** Pin adları datasheet'teki gibi yazılır; besleme gibi ek bilgi parantez içinde verilir, ör. `VCC (+5 V)`. Anahtarlarda kontak yapısı (ortak uç, konumlar) blok içinde çizilir.
